@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت آرکوام</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Farsi-Digits/font-face.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Login screen ===== -->
+<section id="loginScreen" class="login-screen">
+  <form id="loginForm" class="login-card">
+    <div class="login-card__brand">
+      <span class="login-card__logo">آ</span>
+      <div>
+        <strong>آرکوام</strong>
+        <small>پنل مدیریت</small>
+      </div>
+    </div>
+    <h1>ورود</h1>
+    <div class="field">
+      <label for="loginEmail">ایمیل</label>
+      <input type="email" id="loginEmail" required autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="loginPassword">رمز عبور</label>
+      <input type="password" id="loginPassword" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn--gold">ورود</button>
+    <p class="login-card__error" id="loginError" role="alert"></p>
+
+    <details class="login-card__register">
+      <summary>حساب مشتری ندارید؟ ثبت‌نام کنید</summary>
+      <div class="field">
+        <label for="regName">نام و نام خانوادگی</label>
+        <input type="text" id="regName">
+      </div>
+      <div class="field">
+        <label for="regEmail">ایمیل</label>
+        <input type="email" id="regEmail">
+      </div>
+      <div class="field">
+        <label for="regPhone">موبایل</label>
+        <input type="tel" id="regPhone">
+      </div>
+      <div class="field">
+        <label for="regPassword">رمز عبور (حداقل ۸ کاراکتر)</label>
+        <input type="password" id="regPassword">
+      </div>
+      <button type="button" id="registerBtn" class="btn btn--outline">ثبت‌نام به‌عنوان مشتری</button>
+    </details>
+  </form>
+</section>
+
+<!-- ===== Dashboard shell ===== -->
+<div id="app" class="app hidden">
+  <header class="app-header">
+    <div class="app-header__brand">
+      <span class="login-card__logo">آ</span>
+      <strong>آرکوام</strong>
+    </div>
+    <nav class="app-header__nav" id="navTabs"></nav>
+    <div class="app-header__user">
+      <span id="currentUserLabel"></span>
+      <button id="logoutBtn" class="btn btn--ghost btn--sm">خروج</button>
+    </div>
+  </header>
+
+  <main class="app-main" id="appMain"></main>
+</div>
+
+<template id="tpl-users">
+  <section class="panel">
+    <div class="panel__head">
+      <h2>کاربران</h2>
+      <div class="panel__filters">
+        <select id="roleFilter">
+          <option value="">همه نقش‌ها</option>
+          <option value="admin">مدیران</option>
+          <option value="architect">معماران</option>
+          <option value="customer">مشتریان</option>
+        </select>
+        <button id="newUserBtn" class="btn btn--gold btn--sm">+ کاربر جدید</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>نام</th><th>ایمیل</th><th>موبایل</th><th>نقش</th><th>تاریخ ثبت‌نام</th><th></th></tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-projects">
+  <section class="panel">
+    <div class="panel__head">
+      <h2 id="projectsTitle">پروژه‌ها</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>مشتری</th><th>نوع پروژه</th><th>متراژ</th><th>معمار مسئول</th><th>وضعیت</th><th>تاریخ</th><th></th></tr>
+        </thead>
+        <tbody id="projectsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-new-request">
+  <section class="panel panel--narrow">
+    <h2>ثبت درخواست پروژه جدید</h2>
+    <form id="newRequestForm" class="stacked-form">
+      <div class="field">
+        <label for="reqType">نوع درخواست</label>
+        <select id="reqType">
+          <option value="architecture">معماری</option>
+          <option value="interior">طراحی داخلی</option>
+          <option value="renovation">بازسازی</option>
+          <option value="installment">پرداخت اقساطی</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="reqArea">متراژ تقریبی</label>
+        <input type="number" id="reqArea" min="0">
+      </div>
+      <div class="field">
+        <label for="reqBudget">بودجه تقریبی</label>
+        <input type="text" id="reqBudget">
+      </div>
+      <div class="field">
+        <label for="reqMessage">توضیحات</label>
+        <textarea id="reqMessage" rows="4"></textarea>
+      </div>
+      <button type="submit" class="btn btn--gold">ارسال درخواست</button>
+      <p class="form-note" id="newRequestNote"></p>
+    </form>
+  </section>
+</template>
+
+<!-- User create/edit modal -->
+<dialog id="userDialog" class="modal">
+  <form id="userDialogForm" class="stacked-form">
+    <h3 id="userDialogTitle">کاربر جدید</h3>
+    <input type="hidden" id="userDialogId">
+    <div class="field"><label for="udName">نام</label><input type="text" id="udName" required></div>
+    <div class="field"><label for="udEmail">ایمیل</label><input type="email" id="udEmail" required></div>
+    <div class="field"><label for="udPhone">موبایل</label><input type="tel" id="udPhone"></div>
+    <div class="field"><label for="udRole">نقش</label>
+      <select id="udRole">
+        <option value="customer">مشتری</option>
+        <option value="architect">معمار</option>
+        <option value="admin">مدیر</option>
+      </select>
+    </div>
+    <div class="field"><label for="udPassword">رمز عبور <small>(برای ویرایش، خالی بگذارید یعنی بدون تغییر)</small></label><input type="password" id="udPassword"></div>
+    <div class="modal__actions">
+      <button type="button" class="btn btn--outline" id="userDialogCancel">انصراف</button>
+      <button type="submit" class="btn btn--gold">ذخیره</button>
+    </div>
+    <p class="form-note" id="userDialogNote"></p>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

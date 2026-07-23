@@ -1,0 +1,13 @@
+{
+  "name": "arquam-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "بک‌اند آرکوام — احراز هویت و مدیریت نقش‌های مدیر/معمار/مشتری، بدون هیچ وابستگی خارجی (فقط ماژول‌های داخلی Node.js).",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "seed:admin": "node scripts/seed-admin.js"
+  }
+}
